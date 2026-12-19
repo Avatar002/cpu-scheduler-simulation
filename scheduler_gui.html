@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --white:   #ffffff;
+  --off:     #f7f6f3;
+  --off2:    #efede8;
+  --stone:   #e8e5df;
+  --muted:   #b8b3a8;
+  --dim:     #8a857a;
+  --body:    #3d3a35;
+  --ink:     #1a1815;
+  --accent:  #d4651a;
+  --accent-l:#f5e8dc;
+  --blue:    #2563eb;
+  --green:   #16a34a;
+  --amber:   #ca8a04;
+  --r: 6px;
+  --rl: 10px;
+  --sans: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+html { height: 100%; }
+body { min-height: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--off);
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── NAV ── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 52px;
+  background: var(--white);
+  border-bottom: 1px solid var(--stone);
+  flex-shrink: 0;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.nav-logo-mark {
+  width: 26px; height: 26px;
+  background: var(--ink);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.nav-meta {
+  display: flex; align-items: center; gap: 8px;
+}
+.chip {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--dim);
+  background: var(--off);
+  border: 1px solid var(--stone);
+  border-radius: 20px;
+  padding: 3px 10px;
+  letter-spacing: 0;
+}
+.chip.active {
+  background: var(--accent-l);
+  border-color: #e8c4a8;
+  color: var(--accent);
+}
+
+/* ── LAYOUT ── */
+.shell {
+  display: grid;
+  grid-template-columns: 272px 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--white);
+  border-right: 1px solid var(--stone);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 52px;          /* height of nav */
+  height: calc(100vh - 52px);
+  align-self: start;
+}
+.sidebar-section {
+  padding: 18px 18px 0;
+  border-bottom: 1px solid var(--stone);
+  padding-bottom: 18px;
+}
+.sidebar-section:last-child { border-bottom: none; }
+.sec-head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* Form */
+.field { margin-bottom: 10px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+textarea, input[type=number], input[type=text] {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--off);
+  border: 1px solid var(--stone);
+  border-radius: var(--r);
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.12s;
+  resize: vertical;
+}
+textarea:focus, input:focus { border-color: var(--accent); background: var(--white); }
+textarea { min-height: 96px; }
+input[type=number] { width: 64px; text-align: center; }
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row label { margin: 0; white-space: nowrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--r);
+  transition: all 0.12s;
+  border: 1px solid var(--stone);
+  background: var(--white);
+  color: var(--body);
+  padding: 7px 14px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.btn:last-child { margin-bottom: 0; }
+.btn:hover { background: var(--off); border-color: var(--muted); color: var(--ink); }
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.btn-primary:hover { background: #2c2a27; border-color: #2c2a27; color: var(--white); }
+.btn-sm {
+  font-size: 12px;
+  padding: 5px 12px;
+  width: auto;
+  margin-bottom: 0;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 5px 0;
+  width: auto;
+  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+}
+.btn-ghost:hover { text-decoration-color: var(--accent); background: transparent; border-color: transparent; color: var(--accent); }
+
+.file-drop {
+  border: 1.5px dashed var(--stone);
+  border-radius: var(--r);
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: all 0.12s;
+}
+.file-drop:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-l); }
+
+/* Process preview */
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.mini-table th {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--stone);
+}
+.mini-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--off);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--body);
+}
+.mini-table tr:last-child td { border-bottom: none; }
+.pid-tag {
+  display: inline-block;
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+}
+
+/* Algo list */
+.algo-list { display: flex; flex-direction: column; gap: 2px; }
+.algo-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background 0.1s;
+  border: 1px solid transparent;
+}
+.algo-item:hover { background: var(--off); }
+.algo-item.active {
+  background: var(--off);
+  border-color: var(--stone);
+}
+.algo-item.active .algo-label { color: var(--ink); font-weight: 600; }
+.algo-pip {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.algo-label { font-size: 13px; font-weight: 500; color: var(--body); }
+.algo-sub { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+/* Config inline */
+.cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cfg-item { display: flex; flex-direction: column; gap: 4px; }
+.cfg-item label { font-size: 11px; font-weight: 500; color: var(--dim); }
+.cfg-item input { width: 100%; }
+
+/* ── MAIN ── */
+.content {
+  overflow-y: visible;
+  background: var(--off);
+  padding: 28px 28px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.stat-box {
+  background: var(--white);
+  border: 1px solid var(--stone);
+  border-radius: var(--rl);
+  padding: 16px 18px;
+}
+.stat-box .s-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.stat-box .s-val {
+  font-size: 26px;
+  font-weight: 300;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-family: var(--sans);
+}
+.stat-box .s-val.accent { color: var(--accent); }
+.stat-box .s-val.green  { color: var(--green);  }
+.stat-box .s-unit {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Card */
+.card {
+  background: var(--white);
+  border: 1px solid var(--stone);
+  border-radius: var(--rl);
+  overflow: hidden;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--stone);
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+/* Gantt */
+.gantt-scroll { padding: 18px 20px; overflow-x: auto; }
+.gantt-track { display: flex; align-items: stretch; min-width: max-content; }
+.g-seg {
+  display: flex; align-items: center; justify-content: center;
+  height: 38px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: default;
+  transition: opacity 0.1s;
+  position: relative;
+  user-select: none;
+  flex-shrink: 0;
+}
+.g-seg:hover { opacity: 0.82; }
+.g-seg.idle {
+  background: var(--off2);
+  color: var(--muted);
+  font-size: 10px;
+  border: 1px solid var(--stone);
+  border-right: none;
+}
+.g-seg.idle:last-child { border-right: 1px solid var(--stone); }
+.ticks {
+  display: flex;
+  min-width: max-content;
+  position: relative;
+  height: 20px;
+  margin-top: 4px;
+}
+.tick {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  transform: translateX(-50%);
+}
+
+/* Legend */
+.legend-row {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--dim);
+}
+.legend-pip {
+  width: 11px; height: 11px; border-radius: 3px;
+}
+
+/* Results table */
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.res-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 10px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--stone);
+  background: var(--off);
+  white-space: nowrap;
+}
+.res-table th.r { text-align: right; }
+.res-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--off2);
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.res-table tr:last-child td { border-bottom: none; }
+.res-table tr:hover td { background: var(--off); }
+.res-table td.r { text-align: right; font-family: var(--mono); font-size: 12.5px; }
+.res-table td.hi { color: var(--green); font-weight: 500; }
+.res-table td.bl { color: var(--blue); }
+.pid-cell {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-weight: 500; color: var(--ink);
+}
+.pid-sq {
+  width: 20px; height: 20px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9.5px; font-weight: 700; color: #fff;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+/* Compare view */
+.compare-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+.cmp-card {
+  background: var(--white);
+  border: 1px solid var(--stone);
+  border-radius: var(--rl);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  position: relative;
+  overflow: hidden;
+}
+.cmp-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.cmp-card:hover { border-color: var(--muted); }
+.cmp-card .c-name {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  margin-bottom: 14px; margin-top: 6px;
+}
+.cmp-metric { margin-bottom: 12px; }
+.cmp-metric .m-lbl {
+  font-size: 10.5px; color: var(--muted); font-weight: 500;
+  letter-spacing: 0.03em; margin-bottom: 3px;
+}
+.cmp-metric .m-val {
+  font-size: 20px; font-weight: 300; letter-spacing: -0.02em;
+  color: var(--ink); line-height: 1.1;
+}
+.bar-track {
+  height: 2px; background: var(--stone);
+  border-radius: 2px; margin-top: 6px; overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.cmp-hint { font-size: 10px; color: var(--muted); margin-top: 10px; }
+
+/* Empty */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  gap: 10px;
+  color: var(--muted);
+}
+.empty svg { opacity: 0.25; }
+.empty p { font-size: 13px; text-align: center; line-height: 1.7; }
+
+/* Tooltip */
+.tt {
+  position: fixed;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  display: none;
+  z-index: 1000;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--ink); color: var(--white);
+  border-radius: var(--r);
+  padding: 9px 16px;
+  font-size: 12.5px; font-weight: 500;
+  display: none; z-index: 999;
+}
+
+/* Stacked gantt label */
+.stacked-label {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+/* Best row */
+.best-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  padding: 20px;
+}
+.best-item { }
+.best-item .b-lbl {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); margin-bottom: 5px;
+}
+.best-item .b-name {
+  font-size: 22px; font-weight: 300;
+  letter-spacing: -0.02em; color: var(--ink);
+}
+.best-item .b-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 3px; }
+
+/* Anim */
+@keyframes up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.anim { animation: up 0.2s ease forwards; }
+.anim-d1 { animation: up 0.2s 0.04s ease both; }
+.anim-d2 { animation: up 0.2s 0.08s ease both; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-mark">OS</div>
+    Scheduler
+  </div>
+  <div class="nav-meta">
+    <span class="chip" id="chip-procs">No processes</span>
+    <span class="chip active" id="chip-algo">FCFS</span>
+  </div>
+</nav>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <div class="sidebar-section">
+    <div class="sec-head">Processes</div>
+    <div class="field">
+      <label>Process data</label>
+      <textarea id="proc-input" placeholder="PID  AT  BT  Priority&#10;1    0   5   3&#10;2    2   3   5&#10;3    4   8   2"></textarea>
+    </div>
+    <div class="file-drop" onclick="document.getElementById('fin').click()">
+      Import output.txt
+      <input type="file" id="fin" accept=".txt" style="display:none" onchange="loadFile(event)">
+    </div>
+    <button class="btn btn-primary" onclick="loadProcesses()">Load processes</button>
+    <div class="row" style="margin-top:6px">
+      <button class="btn btn-sm" onclick="generateProcesses()">Generate</button>
+      <input type="number" id="gen-n" value="6" min="2" max="20" style="width:54px">
+      <label style="font-size:12px;color:var(--muted)">processes</label>
+    </div>
+  </div>
+
+  <div class="sidebar-section" id="preview-section" style="display:none">
+    <div class="sec-head">Loaded</div>
+    <table class="mini-table">
+      <thead><tr><th>P</th><th>AT</th><th>BT</th><th>Pri</th></tr></thead>
+      <tbody id="preview-body"></tbody>
+    </table>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sec-head">Algorithm</div>
+    <div class="algo-list">
+      <div class="algo-item active" data-algo="fcfs" onclick="selectAlgo(this)">
+        <div class="algo-pip" style="background:#2563eb"></div>
+        <div>
+          <div class="algo-label">FCFS</div>
+          <div class="algo-sub">First Come First Served</div>
+        </div>
+      </div>
+      <div class="algo-item" data-algo="sjf" onclick="selectAlgo(this)">
+        <div class="algo-pip" style="background:#16a34a"></div>
+        <div>
+          <div class="algo-label">SJF</div>
+          <div class="algo-sub">Shortest Job First</div>
+        </div>
+      </div>
+      <div class="algo-item" data-algo="priority" onclick="selectAlgo(this)">
+        <div class="algo-pip" style="background:#d4651a"></div>
+        <div>
+          <div class="algo-label">Priority</div>
+          <div class="algo-sub">Non-preemptive</div>
+        </div>
+      </div>
+      <div class="algo-item" data-algo="rr" onclick="selectAlgo(this)">
+        <div class="algo-pip" style="background:#7c3aed"></div>
+        <div>
+          <div class="algo-label">Round Robin</div>
+          <div class="algo-sub">Preemptive</div>
+        </div>
+      </div>
+      <div class="algo-item" data-algo="mlq" onclick="selectAlgo(this)">
+        <div class="algo-pip" style="background:#0891b2"></div>
+        <div>
+          <div class="algo-label">Multilevel Queue</div>
+          <div class="algo-sub">FCFS + Round Robin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sec-head">Configuration</div>
+    <div class="cfg-grid">
+      <div class="cfg-item">
+        <label>RR quantum</label>
+        <input type="number" id="cfg-q" value="2" min="1" max="20">
+      </div>
+      <div class="cfg-item">
+        <label>MLQ threshold</label>
+        <input type="number" id="cfg-th" value="5" min="1" max="20">
+      </div>
+      <div class="cfg-item">
+        <label>MLQ quantum</label>
+        <input type="number" id="cfg-mq" value="2" min="1" max="20">
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <button class="btn btn-primary" onclick="runScheduler()">Run simulation</button>
+    <button class="btn" onclick="runAll()">Compare all algorithms</button>
+  </div>
+
+</div><!-- /sidebar -->
+
+<!-- MAIN -->
+<div class="content" id="content">
+  <div class="empty">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <rect x="6" y="14" width="36" height="24" rx="3" stroke="#3d3a35" stroke-width="1.5"/>
+      <path d="M6 21h36" stroke="#3d3a35" stroke-width="1.5"/>
+      <rect x="12" y="26" width="8" height="5" rx="1" fill="#3d3a35"/>
+      <rect x="22" y="26" width="14" height="5" rx="1" fill="#3d3a35"/>
+    </svg>
+    <p>Load your process list,<br>then run a simulation.</p>
+  </div>
+</div>
+
+</div><!-- /shell -->
+
+<div class="tt" id="tt"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let procs = [], algo = 'fcfs', allRes = null;
+
+const ACOLS = {
+  fcfs:'#2563eb', sjf:'#16a34a', priority:'#d4651a', rr:'#7c3aed', mlq:'#0891b2'
+};
+const ANAMES = {
+  fcfs:'FCFS', sjf:'SJF', priority:'Priority', rr:'Round Robin', mlq:'Multilevel Queue'
+};
+// 20 distinct readable process colors
+const PC = [
+  '#2563eb','#16a34a','#d4651a','#7c3aed','#0891b2',
+  '#c026d3','#b45309','#0f766e','#b91c1c','#4338ca',
+  '#0369a1','#15803d','#a16207','#6d28d9','#0e7490',
+  '#be185d','#92400e','#065f46','#9f1239','#1e40af'
+];
+const pc = id => PC[(id-1) % PC.length];
+
+// ── File / input ───────────────────────────────────────────────────────────
+function loadFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { document.getElementById('proc-input').value = ev.target.result; loadProcesses(); };
+  r.readAsText(f);
+}
+
+function loadProcesses() {
+  const raw = document.getElementById('proc-input').value.trim();
+  if (!raw) { toast('Paste process data first'); return; }
+  const res = [];
+  for (const line of raw.split('\n')) {
+    const p = line.trim().split(/\s+/);
+    if (p.length < 4) continue;
+    const [id, at, bt, pri] = p.map(Number);
+    if ([id,at,bt,pri].some(isNaN) || id < 1) continue;
+    res.push({ id, arrival:at, burst:bt, priority:pri });
+  }
+  if (!res.length) { toast('No valid rows found'); return; }
+  procs = res;
+  renderPreview();
+  updateChips();
+  toast(`Loaded ${procs.length} process${procs.length>1?'es':''}`);
+}
+
+function generateProcesses() {
+  const n = parseInt(document.getElementById('gen-n').value) || 6;
+  const ps = []; let t = 0;
+  for (let i = 1; i <= n; i++) {
+    const at = Math.max(0, Math.round(t + Math.random() * 4));
+    const bt = Math.max(1, Math.round(2 + Math.random() * 10));
+    const pri = Math.max(1, Math.round(1 + Math.random() * 9));
+    ps.push({ id:i, arrival:at, burst:bt, priority:pri });
+    t = at;
+  }
+  ps.sort((a,b) => a.arrival - b.arrival || a.id - b.id);
+  procs = ps;
+  document.getElementById('proc-input').value =
+    'Process_ID Arrival_Time Burst_Time Priority\n' +
+    ps.map(p => `${p.id} ${p.arrival} ${p.burst} ${p.priority}`).join('\n');
+  renderPreview();
+  updateChips();
+  toast(`Generated ${n} processes`);
+}
+
+function renderPreview() {
+  document.getElementById('preview-body').innerHTML = procs.map(p => `
+    <tr>
+      <td><span class="pid-tag" style="background:${pc(p.id)}15;color:${pc(p.id)}">${p.id}</span></td>
+      <td>${p.arrival}</td><td>${p.burst}</td><td>${p.priority}</td>
+    </tr>`).join('');
+  document.getElementById('preview-section').style.display = 'block';
+}
+
+function updateChips() {
+  document.getElementById('chip-procs').textContent = `${procs.length} process${procs.length>1?'es':''}`;
+}
+
+// ── Algo selection ─────────────────────────────────────────────────────────
+function selectAlgo(el) {
+  document.querySelectorAll('.algo-item').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+  algo = el.dataset.algo;
+  document.getElementById('chip-algo').textContent = ANAMES[algo];
+}
+
+// ── Scheduling algorithms ──────────────────────────────────────────────────
+function cloneP(ps) {
+  return ps.map(p => ({...p, remaining:p.burst, start:-1, finish:0, waiting:0, turnaround:0}));
+}
+function finalise(ps) {
+  for (const p of ps) { p.turnaround = p.finish - p.arrival; p.waiting = p.turnaround - p.burst; }
+}
+function avgSt(ps) {
+  const n = ps.length;
+  return { awt: ps.reduce((s,p) => s+p.waiting,0)/n, att: ps.reduce((s,p) => s+p.turnaround,0)/n };
+}
+
+function sched_fcfs(src) {
+  const ps = cloneP(src).sort((a,b) => a.arrival-b.arrival || a.id-b.id);
+  const g = []; let t = 0;
+  for (const p of ps) {
+    if (t < p.arrival) { g.push({pid:-1,s:t,e:p.arrival}); t = p.arrival; }
+    p.start = t; p.finish = t + p.burst;
+    g.push({pid:p.id,s:t,e:p.finish}); t = p.finish;
+  }
+  finalise(ps); return {ps, g, ...avgSt(ps)};
+}
+
+function sched_sjf(src) {
+  const ps = cloneP(src), done = ps.map(()=>false), g = [];
+  let t=0, c=0;
+  while (c < ps.length) {
+    let b = -1;
+    for (let i=0;i<ps.length;i++) {
+      if (done[i]||ps[i].arrival>t) continue;
+      if (b===-1||ps[i].burst<ps[b].burst||(ps[i].burst===ps[b].burst&&ps[i].id<ps[b].id)) b=i;
+    }
+    if (b===-1) { const nx=Math.min(...ps.filter((_,i)=>!done[i]).map(p=>p.arrival)); g.push({pid:-1,s:t,e:nx}); t=nx; continue; }
+    const p=ps[b]; p.start=t; p.finish=t+p.burst; g.push({pid:p.id,s:t,e:p.finish}); t=p.finish; done[b]=true; c++;
+  }
+  finalise(ps); return {ps, g, ...avgSt(ps)};
+}
+
+function sched_priority(src) {
+  const ps = cloneP(src), done = ps.map(()=>false), g = [];
+  let t=0, c=0;
+  while (c < ps.length) {
+    let b = -1;
+    for (let i=0;i<ps.length;i++) {
+      if (done[i]||ps[i].arrival>t) continue;
+      if (b===-1||ps[i].priority>ps[b].priority||(ps[i].priority===ps[b].priority&&ps[i].id<ps[b].id)) b=i;
+    }
+    if (b===-1) { const nx=Math.min(...ps.filter((_,i)=>!done[i]).map(p=>p.arrival)); g.push({pid:-1,s:t,e:nx}); t=nx; continue; }
+    const p=ps[b]; p.start=t; p.finish=t+p.burst; g.push({pid:p.id,s:t,e:p.finish}); t=p.finish; done[b]=true; c++;
+  }
+  finalise(ps); return {ps, g, ...avgSt(ps)};
+}
+
+function sched_rr(src, q) {
+  const ps = cloneP(src).sort((a,b)=>a.arrival-b.arrival||a.id-b.id);
+  const rem = ps.map(p=>p.burst), g = [], queue = [];
+  let t=0, ni=0, c=0;
+  const enq = () => { const nw=[]; while(ni<ps.length&&ps[ni].arrival<=t) nw.push(ni++); nw.sort((a,b)=>ps[a].id-ps[b].id); nw.forEach(i=>queue.push(i)); };
+  enq();
+  while (c < ps.length) {
+    if (!queue.length) { const nx=ps[ni].arrival; g.push({pid:-1,s:t,e:nx}); t=nx; enq(); continue; }
+    const idx=queue.shift(), p=ps[idx];
+    if (p.start===-1) p.start=t;
+    const run=Math.min(q,rem[idx]);
+    g.push({pid:p.id,s:t,e:t+run}); t+=run; rem[idx]-=run; enq();
+    if (rem[idx]===0) { p.finish=t; c++; } else queue.push(idx);
+  }
+  finalise(ps); return {ps, g, ...avgSt(ps)};
+}
+
+function sched_mlq(src, th, q) {
+  const hi=src.filter(p=>p.priority>=th), lo=src.filter(p=>p.priority<th);
+  const rh=sched_fcfs(hi), rl=sched_rr(lo,q);
+  const g=[...rh.g];
+  const off=rh.g.length?rh.g[rh.g.length-1].e:0;
+  rl.g.forEach(seg=>g.push({pid:seg.pid,s:seg.s+off,e:seg.e+off}));
+  const sm={},fm={};
+  for (const seg of g) { if(seg.pid===-1) continue; fm[seg.pid]=seg.e; if(!(seg.pid in sm)) sm[seg.pid]=seg.s; }
+  const ps=cloneP(src);
+  for (const p of ps) { p.start=sm[p.id]??-1; p.finish=fm[p.id]??0; p.turnaround=p.finish-p.arrival; p.waiting=p.turnaround-p.burst; }
+  return {ps, g, ...avgSt(ps)};
+}
+
+function runAlgo(name) {
+  if (!procs.length) return null;
+  const q  = parseInt(document.getElementById('cfg-q').value)||2;
+  const th = parseInt(document.getElementById('cfg-th').value)||5;
+  const mq = parseInt(document.getElementById('cfg-mq').value)||2;
+  switch(name) {
+    case 'fcfs':     return sched_fcfs(procs);
+    case 'sjf':      return sched_sjf(procs);
+    case 'priority': return sched_priority(procs);
+    case 'rr':       return sched_rr(procs, q);
+    case 'mlq':      return sched_mlq(procs, th, mq);
+  }
+}
+
+// ── Run ────────────────────────────────────────────────────────────────────
+function runScheduler() {
+  if (!procs.length) { toast('Load processes first'); return; }
+  const r = runAlgo(algo); if (!r) return;
+  allRes = null;
+  renderSingle(r, algo);
+}
+
+function runAll() {
+  if (!procs.length) { toast('Load processes first'); return; }
+  const res = {};
+  ['fcfs','sjf','priority','rr','mlq'].forEach(a => res[a] = runAlgo(a));
+  allRes = res;
+  renderCompare(res);
+}
+
+// ── Render single ──────────────────────────────────────────────────────────
+function renderSingle(r, algoName) {
+  const col  = ACOLS[algoName];
+  const total = r.g.length ? r.g[r.g.length-1].e : 0;
+  const busyT = r.g.filter(g=>g.pid!==-1).reduce((s,g)=>s+g.e-g.s,0);
+  const util  = total > 0 ? (busyT/total*100).toFixed(1) : '0.0';
+
+  document.getElementById('content').innerHTML = `
+  <div class="stats-bar anim">
+    <div class="stat-box">
+      <div class="s-label">Algorithm</div>
+      <div class="s-val" style="font-size:18px;font-weight:500;color:${col}">${ANAMES[algoName]}</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Avg. waiting time</div>
+      <div class="s-val ${r.awt<8?'green':''}">${r.awt.toFixed(2)}</div>
+      <div class="s-unit">time units</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Avg. turnaround</div>
+      <div class="s-val">${r.att.toFixed(2)}</div>
+      <div class="s-unit">time units</div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">CPU utilization</div>
+      <div class="s-val ${util>80?'green':'accent'}">${util}<span style="font-size:14px;font-weight:400">%</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="s-label">Processes</div>
+      <div class="s-val">${r.ps.length}</div>
+    </div>
+  </div>
+
+  <div class="card anim-d1">
+    <div class="card-head">
+      <span class="card-title">Gantt chart</span>
+      <div class="legend-row" id="leg"></div>
+    </div>
+    <div class="gantt-scroll">
+      <div id="gchart"></div>
+    </div>
+  </div>
+
+  <div class="card anim-d2">
+    <div class="card-head"><span class="card-title">Process details</span></div>
+    <table class="res-table">
+      <thead>
+        <tr>
+          <th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th>
+          <th class="r">Start</th><th class="r">Finish</th>
+          <th class="r" style="color:var(--green)">Wait</th>
+          <th class="r" style="color:var(--blue)">Turnaround</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${r.ps.sort((a,b)=>a.id-b.id).map(p=>`
+          <tr>
+            <td><span class="pid-cell"><span class="pid-sq" style="background:${pc(p.id)}">P${p.id}</span>Process ${p.id}</span></td>
+            <td>${p.arrival}</td><td>${p.burst}</td><td>${p.priority}</td>
+            <td class="r">${p.start}</td>
+            <td class="r">${p.finish}</td>
+            <td class="r hi">${p.waiting}</td>
+            <td class="r bl">${p.turnaround}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+
+  buildGantt(r.g, 'gchart', 'leg');
+}
+
+// ── Render compare ─────────────────────────────────────────────────────────
+function renderCompare(res) {
+  const algos = ['fcfs','sjf','priority','rr','mlq'];
+  const maxAWT = Math.max(...algos.map(a=>res[a].awt));
+  const maxATT = Math.max(...algos.map(a=>res[a].att));
+  const bestAWT = algos.reduce((b,a) => res[a].awt < res[b].awt ? a : b);
+  const bestATT = algos.reduce((b,a) => res[a].att < res[b].att ? a : b);
+
+  document.getElementById('content').innerHTML = `
+  <div class="compare-grid anim">
+    ${algos.map(a => {
+      const r = res[a], col = ACOLS[a];
+      return `<div class="cmp-card" onclick="drillDown('${a}')">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:${col}"></div>
+        <div class="c-name" style="color:${col}">${ANAMES[a]}</div>
+        <div class="cmp-metric">
+          <div class="m-lbl">Avg. wait</div>
+          <div class="m-val">${r.awt.toFixed(2)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(r.awt/maxAWT*100).toFixed(0)}%;background:${col}"></div></div>
+        </div>
+        <div class="cmp-metric">
+          <div class="m-lbl">Avg. turnaround</div>
+          <div class="m-val">${r.att.toFixed(2)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(r.att/maxATT*100).toFixed(0)}%;background:${col}"></div></div>
+        </div>
+        <div class="cmp-hint">Click to view details →</div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="card anim-d1">
+    <div class="card-head"><span class="card-title">All Gantt charts</span></div>
+    <div style="padding:18px 20px;overflow-x:auto">
+      ${algos.map(a=>`
+        <div style="margin-bottom:20px">
+          <div class="stacked-label" style="color:${ACOLS[a]}">${ANAMES[a]}</div>
+          <div id="gs-${a}"></div>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="card anim-d2">
+    <div class="card-head"><span class="card-title">Best performers</span></div>
+    <div class="best-row">
+      <div class="best-item">
+        <div class="b-lbl">Lowest avg. wait time</div>
+        <div class="b-name" style="color:${ACOLS[bestAWT]}">${ANAMES[bestAWT]}</div>
+        <div class="b-sub">${res[bestAWT].awt.toFixed(2)} units</div>
+      </div>
+      <div class="best-item">
+        <div class="b-lbl">Lowest avg. turnaround</div>
+        <div class="b-name" style="color:${ACOLS[bestATT]}">${ANAMES[bestATT]}</div>
+        <div class="b-sub">${res[bestATT].att.toFixed(2)} units</div>
+      </div>
+    </div>
+  </div>`;
+
+  algos.forEach(a => buildGantt(res[a].g, `gs-${a}`, null));
+}
+
+function drillDown(a) {
+  if (!allRes) return;
+  document.querySelectorAll('.algo-item').forEach(el => el.classList.toggle('active', el.dataset.algo===a));
+  algo = a;
+  document.getElementById('chip-algo').textContent = ANAMES[a];
+  renderSingle(allRes[a], a);
+}
+
+// ── Gantt builder ──────────────────────────────────────────────────────────
+function buildGantt(gantt, cid, lid) {
+  const total = gantt.length ? gantt[gantt.length-1].e : 0;
+  if (!total) return;
+  const ppu = Math.min(50, Math.max(10, 1100 / total));
+
+  const cont = document.getElementById(cid); if (!cont) return;
+
+  // Track
+  const track = document.createElement('div'); track.className='gantt-track';
+  for (const seg of gantt) {
+    const w = Math.max(2, (seg.e - seg.s) * ppu);
+    const d = document.createElement('div');
+    d.className = 'g-seg' + (seg.pid===-1?' idle':'');
+    d.style.width = w+'px';
+    if (seg.pid !== -1) {
+      d.style.background = pc(seg.pid);
+      d.style.color = '#fff';
+      if (w > 24) d.textContent = 'P'+seg.pid;
+    } else {
+      if (w > 20) d.textContent = '—';
+    }
+    d.addEventListener('mousemove', e => {
+      const tt = document.getElementById('tt');
+      tt.style.display='block';
+      tt.style.left=(e.clientX+14)+'px';
+      tt.style.top=(e.clientY-10)+'px';
+      tt.innerHTML = seg.pid===-1
+        ? `idle  ${seg.s}→${seg.e}  (${seg.e-seg.s}u)`
+        : `P${seg.pid}  ${seg.s}→${seg.e}  ${seg.e-seg.s}u`;
+    });
+    d.addEventListener('mouseleave', ()=>{ document.getElementById('tt').style.display='none'; });
+    track.appendChild(d);
+  }
+  cont.appendChild(track);
+
+  // Ticks
+  const tickRow = document.createElement('div');
+  tickRow.className='ticks';
+  tickRow.style.width = (total*ppu)+'px';
+  const shown=new Set();
+  for (const seg of gantt) {
+    if (!shown.has(seg.s)) {
+      const tk=document.createElement('div');
+      tk.className='tick'; tk.style.left=(seg.s*ppu)+'px'; tk.textContent=seg.s;
+      tickRow.appendChild(tk); shown.add(seg.s);
+    }
+  }
+  const le=gantt[gantt.length-1].e;
+  if (!shown.has(le)) {
+    const tk=document.createElement('div');
+    tk.className='tick'; tk.style.left=(le*ppu)+'px'; tk.textContent=le;
+    tickRow.appendChild(tk);
+  }
+  cont.appendChild(tickRow);
+
+  // Legend
+  if (lid) {
+    const lg=document.getElementById(lid); if(!lg) return;
+    const pids=[...new Set(gantt.filter(g=>g.pid!==-1).map(g=>g.pid))].sort((a,b)=>a-b);
+    lg.innerHTML=pids.map(p=>`<div class="legend-item"><div class="legend-pip" style="background:${pc(p)}"></div>P${p}</div>`).join('')
+      +`<div class="legend-item"><div class="legend-pip" style="background:var(--off2);border:1px solid var(--stone)"></div>Idle</div>`;
+  }
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(t._tid);
+  t._tid=setTimeout(()=>t.style.display='none',2000);
+}
+
+// Boot with sample data
+window.onload = () => {
+  document.getElementById('proc-input').value =
+    `Process_ID Arrival_Time Burst_Time Priority
+1 5 7 4
+2 6 8 5
+3 8 5 7
+4 3 9 7
+5 0 10 8
+6 0 4 2`;
+  loadProcesses();
+};
+</script>
+</body>
+</html>
